@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+</head>
+<body>
+    <h1>Edit Student Account</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Full Name:</label><br>
+        <input type="text" name="full_name" value="{{ request.form.get('full_name', student.full_name) }}" required><br><br>
+
+        <label>Username:</label><br>
+        <input type="text" name="username" value="{{ request.form.get('username', student.username) }}" required><br><br>
+
+        <label>New Password:</label><br>
+        <input type="password" name="new_password">
+        <p>Leave this blank to keep the current password.</p>
+
+        <button type="submit">Save Student Changes</button>
+    </form>
+
+    <br>
+    <a href="{{ url_for('manage_students') }}">Back to Manage Students</a>
+</body>
+</html>

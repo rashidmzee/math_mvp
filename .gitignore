@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+tmp_healthcheck.db
+tmp_healthcheck.db-journal

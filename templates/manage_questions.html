@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Questions</title>
+</head>
+<body>
+    <h1>Manage Questions</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <p>Total questions: {{ questions|length }}</p>
+
+    <p>
+        <a href="{{ url_for('add_question') }}">Add New Question</a>
+        |
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </p>
+
+    {% if questions %}
+        {% for question_index, question in questions %}
+            <hr>
+            <p><strong>#{{ question_index + 1 }}</strong></p>
+            <p><strong>Topic:</strong> {{ question.topic }}</p>
+            <p><strong>Type:</strong> {{ question.type }}</p>
+            <p><strong>Question:</strong> {{ question.question }}</p>
+            <p><strong>Answer:</strong> {{ question.answer }}</p>
+
+            {% if question.type == "multiple_choice" and question.choices %}
+                <p><strong>Choices:</strong> {{ question.choices|join(", ") }}</p>
+            {% endif %}
+
+            <p>
+                <a href="{{ url_for('edit_question', question_index=question_index) }}">Edit</a>
+            </p>
+
+            <form method="POST" action="{{ url_for('delete_question', question_index=question_index) }}">
+                <button type="submit" onclick="return confirm('Delete this question?');">Delete</button>
+            </form>
+        {% endfor %}
+    {% else %}
+        <p>No questions are available yet.</p>
+    {% endif %}
+</body>
+</html>

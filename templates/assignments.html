@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments</title>
+</head>
+<body>
+    <h1>Assign Problems</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Student:</label><br>
+        <select name="student_id" required>
+            <option value="">Select a student</option>
+            {% for student in students %}
+                <option value="{{ student.id }}" {% if request.form.get('student_id') == student.id|string %}selected{% endif %}>
+                    {{ student.full_name }} ({{ student.username }})
+                </option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Assignment Title:</label><br>
+        <input type="text" name="title" value="{{ request.form.get('title', '') }}" placeholder="Optional custom title"><br><br>
+
+        <p>Select questions to assign:</p>
+
+        {% if questions %}
+            {% for question_index, question in questions %}
+                <div>
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="question_indices"
+                            value="{{ question_index }}"
+                            {% if question_index|string in request.form.getlist('question_indices') %}checked{% endif %}
+                        >
+                        #{{ question_index + 1 }} |
+                        {{ question.topic.replace("_", " ").title() }} |
+                        {{ question.question }}
+                    </label>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No questions are available to assign yet.</p>
+        {% endif %}
+
+        <br>
+        <button type="submit" {% if not students or not questions %}disabled{% endif %}>Create Assignment</button>
+    </form>
+
+    <hr>
+
+    <h2>Assigned Work</h2>
+
+    {% if assignments %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>Topic</th>
+                <th>Questions</th>
+                <th>Status</th>
+                <th>Grade</th>
+                <th>Assigned On</th>
+                <th>Completed On</th>
+            </tr>
+
+            {% for assignment in assignments %}
+                <tr>
+                    <td>{{ assignment.student_name }}</td>
+                    <td>{{ assignment.title }}</td>
+                    <td>{{ assignment.topic.replace("_", " ").title() }}</td>
+                    <td>{{ assignment.question_count }}</td>
+                    <td>
+                        {% if assignment.completed_at %}
+                            Completed
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if assignment.score is not none %}
+                            {{ assignment.score }} / {{ assignment.total }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ assignment.created_at }}</td>
+                    <td>{{ assignment.completed_at or "-" }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No assignments have been created yet.</p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+</body>
+</html>

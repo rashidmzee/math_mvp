@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Practice</title>
+</head>
+<body>
+    <h1>Simple Math Practice</h1>
+    <p>Welcome, {{ full_name|default('User') }}!</p>
+    <p>Role: {{ role|default('student')|title }}</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <p>Select a topic:</p>
+
+    {% for topic in topics %}
+        <div>
+            <a href="{{ url_for('start', topic=topic) }}">
+                {{ topic.replace("_", " ").title() }}
+            </a>
+        </div>
+    {% endfor %}
+
+    <br><br>
+
+    <a href="{{ url_for('student_history') }}">My Practice History</a><br>
+
+    {% if role == "teacher" %}
+        <a href="{{ url_for('manage_students') }}">Manage Student Accounts</a><br>
+        <a href="{{ url_for('manage_assignments') }}">Assign Problems and View Grades</a><br>
+        <a href="{{ url_for('add_question') }}">Add a Question</a><br>
+        <a href="{{ url_for('manage_questions') }}">Manage Questions</a><br>
+        <a href="{{ url_for('view_results') }}">View Results Dashboard</a><br>
+        <a href="{{ url_for('export_results') }}">Download Results CSV</a><br>
+    {% else %}
+        <br>
+        <h2>Assigned Work</h2>
+
+        {% if assigned_work %}
+            <table border="1" cellpadding="10">
+                <tr>
+                    <th>Assignment</th>
+                    <th>Topic</th>
+                    <th>Status</th>
+                    <th>Grade</th>
+                    <th>Assigned On</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for assignment in assigned_work %}
+                    <tr>
+                        <td>{{ assignment.title }}</td>
+                        <td>{{ assignment.topic.replace("_", " ").title() }}</td>
+                        <td>
+                            {% if assignment.completed_at %}
+                                Completed
+                            {% else %}
+                                Pending
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if assignment.score is not none %}
+                                {{ assignment.score }} / {{ assignment.total }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ assignment.created_at }}</td>
+                        <td>
+                            {% if assignment.completed_at %}
+                                Completed
+                            {% else %}
+                                <a href="{{ url_for('start_assignment', assignment_id=assignment.id) }}">Start Assignment</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No teacher-assigned work yet.</p>
+        {% endif %}
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</body>
+</html>

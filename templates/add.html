@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Question</title>
+</head>
+<body>
+    <h1>Add a Question</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Topic:</label><br>
+        <input type="text" name="topic" value="{{ request.form.get('topic', '') }}" required><br><br>
+
+        <label>Question:</label><br>
+        <input type="text" name="question" value="{{ request.form.get('question', '') }}" required><br><br>
+
+        <label>Question Type:</label><br>
+        <select name="type" id="typeSelect">
+            <option value="multiple_choice" {% if request.form.get('type') != 'short_answer' %}selected{% endif %}>Multiple Choice</option>
+            <option value="short_answer" {% if request.form.get('type') == 'short_answer' %}selected{% endif %}>Short Answer</option>
+        </select><br><br>
+
+        <div id="choicesSection" {% if request.form.get('type') == 'short_answer' %}style="display: none;"{% endif %}>
+            <label>Choices (comma separated):</label><br>
+            <input type="text" name="choices" value="{{ request.form.get('choices', '') }}"><br><br>
+        </div>
+
+        <label>Correct Answer:</label><br>
+        <input type="text" name="answer" value="{{ request.form.get('answer', '') }}" required><br><br>
+
+        <button type="submit">Add Question</button>
+    </form>
+
+    <br>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+
+    <script>
+        const typeSelect = document.getElementById("typeSelect");
+        const choicesSection = document.getElementById("choicesSection");
+
+        typeSelect.addEventListener("change", function() {
+            if (this.value === "short_answer") {
+                choicesSection.style.display = "none";
+            } else {
+                choicesSection.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

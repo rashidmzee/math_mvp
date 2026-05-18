@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+</head>
+<body>
+    <h1>Simple Math Practice</h1>
+    <p>Student: {{ full_name }}</p>
+    {% if assignment_title %}
+        <p>Assignment: {{ assignment_title }}</p>
+    {% endif %}
+    <p>Topic: {{ topic.replace("_", " ").title() }}</p>
+    <p>Question {{ question_number }} of {{ total_questions }}</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p><strong>{{ message }}</strong></p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>{{ question.question }}</h2>
+
+    {% if answered %}
+        <p><strong>{{ feedback }}</strong></p>
+        {% if correct_answer %}
+            <p>The correct answer is: {{ correct_answer }}</p>
+        {% endif %}
+        <form method="POST" action="{{ url_for('next_question') }}">
+            <button type="submit">Next Question</button>
+        </form>
+    {% else %}
+        <form method="POST">
+            {% if question.type == "multiple_choice" %}
+                {% for choice in question.choices %}
+                    <div>
+                        <label>
+                            <input type="radio" name="answer" value="{{ choice }}" required>
+                            {{ choice }}
+                        </label>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <input type="text" name="answer" placeholder="Enter your answer" required>
+            {% endif %}
+            <br>
+            <button type="submit">Submit</button>
+        </form>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My History</title>
+</head>
+<body>
+    <h1>{{ full_name }}'s Practice History</h1>
+
+    {% if history %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Assignment</th>
+                <th>Topic</th>
+                <th>Score</th>
+                <th>Total</th>
+                <th>Timestamp</th>
+            </tr>
+
+            {% for row in history %}
+                <tr>
+                    <td>{{ row.assignment_title or "Independent Practice" }}</td>
+                    <td>{{ row.topic.replace("_", " ").title() }}</td>
+                    <td>{{ row.score }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>{{ row.timestamp }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No history yet.</p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+</body>
+</html>
